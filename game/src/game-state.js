@@ -6,6 +6,11 @@ export const MAX_MISTAKES = 5;
 export const HINTS_PER_SCENE = 3;
 export const HINT_TIME_COST = 10;
 export const FIND_POINTS = 100;
+// Combo: chained finds (no miss in between) pay a growing bonus on top of
+// the flat find points — x1 +0, x2 +25, x3 +50, x4 +75, x5 and up +100.
+export function comboBonus(streak) {
+  return Math.min(100, Math.max(0, streak - 1) * 25);
+}
 
 export function seededRandom(seed) {
   let s = (seed >>> 0) || 1;
@@ -31,7 +36,11 @@ export function createGame(seed = 1) {
     hintUntil: 0,
     timeLeft: SCENES[0].time,
     elapsed: 0,
-    streak: 0,
+    streak: 0, // current combo chain; a miss resets it to 0
+    bestCombo: 0,
+    lastBonus: 0, // combo points the latest find earned
+    zoom: false, // twin magnifier lenses on/off (Z / ZOOM button)
+    zoomFocus: { panel: 1, x: 362, y: 410 }, // panel coords the lenses enlarge
     message: '',
     lastFind: null, // {x, y, at, label}
     lastMiss: null, // {x, y, panel, at}
@@ -58,6 +67,8 @@ export function startScene(game, index) {
   game.timeLeft = SCENES[index].time;
   game.elapsed = 0;
   game.streak = 0;
+  game.lastBonus = 0;
+  game.zoom = false;
   game.phase = 'play';
   game.flicker = false;
   game.lastFind = null;
@@ -86,19 +97,24 @@ export function markAt(game, x, y, panel, now = 0) {
   if (best >= 0) {
     game.found.add(best);
     game.streak += 1;
-    const bonus = Math.min(50, (game.streak - 1) * 10);
+    game.bestCombo = Math.max(game.bestCombo, game.streak);
+    const bonus = comboBonus(game.streak);
+    game.lastBonus = bonus;
     game.score += FIND_POINTS + bonus;
     game.lastFind = { x: diffs[best].x, y: diffs[best].y, at: now, label: diffs[best].label };
     if (game.hintIndex === best) game.hintIndex = -1;
     if (game.found.size === DIFFS_PER_SCENE) {
       winScene(game);
     } else {
-      game.message = `Found it — ${diffs[best].label}. ${leftCount(game)} left!`;
+      game.message = game.streak >= 2
+        ? `Found it — ${diffs[best].label}. COMBO ×${game.streak} +${bonus}! ${leftCount(game)} left!`
+        : `Found it — ${diffs[best].label}. ${leftCount(game)} left!`;
     }
     return 'found';
   }
   game.mistakes += 1;
-  game.streak = 0;
+  game.streak = 0; // a miss breaks the combo chain
+  game.lastBonus = 0;
   game.lastMiss = { x, y, panel, at: now };
   if (game.mistakes >= MAX_MISTAKES) {
     game.phase = 'lost';
@@ -125,6 +141,16 @@ export function nextSceneIndex(game) {
     if (!game.completed[i]) return i;
   }
   return (game.sceneIndex + 1) % SCENES.length;
+}
+
+// Toggle the twin zoom lenses. Pure state: render-board draws them, main.js
+// maps clicks through them, so marking works exactly as without zoom.
+export function toggleZoom(game) {
+  game.zoom = !game.zoom;
+  game.message = game.zoom
+    ? 'Zoom lens on — both pictures magnified. Click through it, Z hides it.'
+    : 'Zoom lens off.';
+  return game.zoom;
 }
 
 export function useHint(game, now = 0) {

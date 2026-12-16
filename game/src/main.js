@@ -1,9 +1,9 @@
 // main.js — boots Twin Postcards: canvas loop, mouse + keyboard input,
 // scene chips and buttons. All rules live in game-state.js, all drawing
 // in render-board.js; this file only wires people to them.
-import { createGame, startScene, markAt, useHint, tick, nextSceneIndex, sceneOf } from './game-state.js';
+import { createGame, startScene, markAt, useHint, tick, nextSceneIndex, sceneOf, toggleZoom } from './game-state.js';
 import { SCENES } from './scenes.js';
-import { drawBoard, buttonsFor, chipRect, burstConfetti, VIEW_W, VIEW_H, PANEL_X, PANEL_Y } from './render-board.js';
+import { drawBoard, buttonsFor, chipRect, burstConfetti, lensToPanel, lensFurniture, VIEW_W, VIEW_H, PANEL_X, PANEL_Y } from './render-board.js';
 import { PANEL_W, PANEL_H } from './paint-kit.js';
 import { poseForShot, SHOT_TIME } from './shots.js';
 import * as sfx from './audio.js';
@@ -62,6 +62,9 @@ function pressButton(id) {
   if (id === 'hint') {
     if (useHint(game, nowSeconds()) >= 0) sfx.playHint();
     else if (game.hintsLeft <= 0) game.message = 'No hints left in this place — trust your eyes!';
+  } else if (id === 'zoom') {
+    toggleZoom(game);
+    sfx.playClick();
   } else if (id === 'flicker') {
     game.flicker = !game.flicker;
     game.message = game.flicker
@@ -97,11 +100,51 @@ canvas.addEventListener('pointerdown', (event) => {
   }
   for (let i = 0; i < SCENES.length; i++)
     if (inside(p, chipRect(i))) { startScene(game, i); sfx.playClick(); return; }
+  // With the zoom lenses up, a click inside the glass marks the enlarged
+  // point it shows (mapped back through the lens), never the point beneath.
+  if (game.zoom && game.phase === 'play') {
+    const focus = cursor.visible ? { x: cursor.x, y: cursor.y } : game.zoomFocus;
+    for (let panel = 0; panel < 2; panel++) {
+      // Furniture first: the label pill and handle are drawn over the
+      // glass edge, so a click on them belongs to the lens even where
+      // it also falls inside the glass circle.
+      if (lensFurniture(panel, focus, p)) return;
+      const mapped = lensToPanel(panel, focus, p);
+      if (mapped) {
+        // Inside the glass: mark the enlarged point, or swallow the click
+        // when the glass shows blank paper beyond the panel edge — never
+        // fall through and mark (or miss on) the picture beneath.
+        if (mapped.x >= 0 && mapped.x <= PANEL_W && mapped.y >= 0 && mapped.y <= PANEL_H) {
+          cursor.panel = panel; cursor.x = mapped.x; cursor.y = mapped.y;
+          game.zoomFocus = { panel, x: mapped.x, y: mapped.y };
+          doMark(panel, mapped.x, mapped.y);
+        }
+        return;
+      }
+    }
+  }
   for (let panel = 0; panel < 2; panel++) {
     const x = p.x - PANEL_X[panel], y = p.y - PANEL_Y;
     if (x >= 0 && x <= PANEL_W && y >= 0 && y <= PANEL_H) {
       cursor.panel = panel; cursor.x = x; cursor.y = y;
+      game.zoomFocus = { panel, x, y };
       doMark(panel, x, y);
+      return;
+    }
+  }
+});
+
+// The lenses follow the pointer (and the keyboard cursor) while zoom is on.
+canvas.addEventListener('pointermove', (event) => {
+  const p = toView(event);
+  for (let panel = 0; panel < 2; panel++) {
+    const x = p.x - PANEL_X[panel], y = p.y - PANEL_Y;
+    if (x >= 0 && x <= PANEL_W && y >= 0 && y <= PANEL_H) {
+      // Always sync the cursor to the pointer: if the keyboard ring was
+      // shown, the lenses must still follow the mouse, not stay parked on
+      // the last arrow-key point.
+      cursor.panel = panel; cursor.x = x; cursor.y = y;
+      game.zoomFocus = { panel, x, y };
       return;
     }
   }
@@ -116,6 +159,7 @@ window.addEventListener('keydown', (event) => {
     if (key === 'arrowright') cursor.x = Math.min(PANEL_W - 8, cursor.x + step);
     if (key === 'arrowup') cursor.y = Math.max(8, cursor.y - step);
     if (key === 'arrowdown') cursor.y = Math.min(PANEL_H - 8, cursor.y + step);
+    game.zoomFocus = { panel: cursor.panel, x: cursor.x, y: cursor.y };
     event.preventDefault();
   } else if (key === 'tab') {
     cursor.visible = true;
@@ -126,7 +170,8 @@ window.addEventListener('keydown', (event) => {
     if (game.phase === 'play') doMark(cursor.panel, cursor.x, cursor.y);
     else pressButton(game.phase === 'lost' ? 'retry' : 'next');
     event.preventDefault();
-  } else if (key === 'h') pressButton('hint');
+  } else if (key === 'z') pressButton('zoom');
+  else if (key === 'h') pressButton('hint');
   else if (key === 'f') pressButton('flicker');
   else if (key === 'm') pressButton('sound');
   else if (key === 'r') pressButton('restart');

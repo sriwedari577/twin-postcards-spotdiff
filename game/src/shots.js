@@ -1,7 +1,8 @@
 // shots.js — deterministic screenshot poses (?shot=start|play|garden|end).
 // Each pose freezes the clock and pre-rings a few finds, so the cover shows
 // exactly what the game is: two pictures, rings on found changes, several
-// still hiding, and the big counter of how many remain.
+// still hiding, the big counter of how many remain, the twin zoom lenses
+// enlarging the changed cat, and the combo meter mid-chain.
 import { createGame, startScene, markAt, useHint } from './game-state.js';
 import { SCENES } from './scenes.js';
 
@@ -20,9 +21,11 @@ export function poseForShot(name, seed = 1) {
     // Cover: Harbour Morning, 3 ringed (kite, lighthouse, cat), 7 hiding.
     startScene(game, 0);
     game.score = 320;
-    ringFirst(game, 3, [8, 2, 7]);
+    ringFirst(game, 3, [8, 2, 7]); // chained finds: combo x3 on the meter
     game.timeLeft = 174;
-    game.message = 'Found it — the quay cat turned black. 7 left!';
+    game.zoom = true; // twin lenses enlarge the orange cat vs the black cat
+    game.zoomFocus = { panel: 1, x: 362, y: 410 };
+    game.message = 'Found it — the quay cat turned black. COMBO ×3! 7 left!';
   } else if (name === 'play') {
     // Market Square mid-hunt with a hint ring pulsing.
     startScene(game, 1);
