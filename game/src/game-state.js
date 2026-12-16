@@ -62,7 +62,7 @@ export function startScene(game, index) {
   game.flicker = false;
   game.lastFind = null;
   game.lastMiss = null;
-  game.message = `Find 8 changes in ${SCENES[index].place} — click either picture!`;
+  game.message = `Find 10 changes in ${SCENES[index].place} — click either picture!`;
   return game;
 }
 
@@ -116,7 +116,7 @@ export function winScene(game) {
   const clean = game.mistakes === 0 && game.hintsLeft === HINTS_PER_SCENE;
   game.stars[game.sceneIndex] = clean ? 3 : game.mistakes <= 2 ? 2 : 1;
   game.phase = game.completed.every(Boolean) ? 'champion' : 'won';
-  game.message = `All 8 found in ${sceneOf(game).place}! +${timeBonus} time bonus.`;
+  game.message = `All 10 found in ${sceneOf(game).place}! +${timeBonus} time bonus.`;
 }
 
 export function nextSceneIndex(game) {

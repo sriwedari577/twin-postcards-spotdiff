@@ -130,7 +130,7 @@ window.addEventListener('keydown', (event) => {
   else if (key === 'f') pressButton('flicker');
   else if (key === 'm') pressButton('sound');
   else if (key === 'r') pressButton('restart');
-  else if (/^[1-7]$/.test(key)) { startScene(game, Number(key) - 1); sfx.playClick(); }
+  else if (/^[0-9]$/.test(key)) { const idx = (Number(key) + 9) % 10; if (idx < SCENES.length) { startScene(game, idx); sfx.playClick(); } }
 });
 
 // A tiny handle for the maker's own checks; harmless in play.

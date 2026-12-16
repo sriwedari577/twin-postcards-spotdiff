@@ -1,8 +1,8 @@
 // scene-market.js — "Market Square": stalls, bunting, a clock tower and a dog.
-import { skyGrad, sun, cloud, bird, windowPane, awning, bunting, clockFace, person, dog, crate, disc, ellipse, tri, line, fillRR, shadow, flower } from './paint-kit.js';
+import { skyGrad, sun, cloud, bird, windowPane, awning, bunting, clockFace, person, dog, crate, disc, ellipse, tri, line, fillRR, shadow, flower , text, cat, barrel, tree, poly } from './paint-kit.js';
 
 export const market = {
-  id: 'market', name: 'Market Square', place: 'the market', time: 170,
+  id: 'market', name: 'Market Square', short: 'Market', place: 'the market', time: 195,
   diffs: [
     { x: 280, y: 62, r: 36, label: 'the middle bunting flag changed colour' },
     { x: 280, y: 140, r: 38, label: 'the tower clock tells a new time' },
@@ -12,6 +12,8 @@ export const market = {
     { x: 332, y: 408, r: 38, hx: 64, hy: 54, hdx: -14, hdy: -14, label: 'the market dog wandered off' },
     { x: 408, y: 232, r: 36, label: 'the balloon changed colour' },
     { x: 486, y: 150, r: 36, label: 'the window flower box vanished' },
+    { x: 280, y: 336, r: 34, hx: 44, hy: 40, hdy: -8, label: 'the market cat wandered off' },
+    { x: 206, y: 186, r: 32, label: 'the hanging basket turned yellow' },
   ],
   draw(c, v, t) {
     skyGrad(c, '#8fd0f5', '#e8f7ff', 300);
@@ -71,6 +73,7 @@ export const market = {
     if (v === 0) { shadow(c, 332, 434, 38); dog(c, 326, 432, 1.05); }
     flower(c, 196, 448, 0.9, '#e14b5a'); flower(c, 216, 452, 0.8, '#ffb703');
     flower(c, 520, 450, 0.9, '#b388eb');
+    enrich(c, v, t);
   },
 };
 
@@ -96,3 +99,74 @@ function pumpkin(c, x, y) {
   }
   fillRR(c, x - 4, y - 40, 8, 14, 3, '#3f8e4f');
 }
+
+// enrich — revision detail: brickwork, shutters, stall goods, planters,
+// extra shoppers' props and signage. Planted changes: the cat on its crate
+// (v0 only) and the hanging basket colour.
+function enrich(c, v, t) {
+  // sky extras
+  cloud(c, 330, 34, 0.55, 'rgba(255,255,255,0.9)');
+  bird(c, 96, 108, 0.75); bird(c, 512, 92, 0.8);
+  // building texture: brick courses, shutters, chimneys, shop signs
+  for (let r = 0; r < 6; r++) line(c, 4, 140 + r * 30, 146, 140 + r * 30, 'rgba(190,140,90,0.35)', 3);
+  for (let r = 0; r < 6; r++) line(c, 414, 130 + r * 30, 556, 130 + r * 30, 'rgba(190,110,110,0.35)', 3);
+  fillRR(c, 116, 66, 18, 34, 3, '#9a5a4a'); fillRR(c, 428, 58, 18, 34, 3, '#9a5a4a');
+  ellipse(c, 126, 58, 12, 8, 'rgba(255,255,255,0.85)');
+  for (const [sx, sy] of [[14, 148], [122, 148], [424, 196], [538, 196]]) {
+    fillRR(c, sx, sy, 12, 34, 3, '#12a594');
+    for (let i = 0; i < 4; i++) line(c, sx + 2, sy + 6 + i * 8, sx + 10, sy + 6 + i * 8, 'rgba(0,0,0,0.25)', 2.5);
+  }
+  fillRR(c, 16, 262, 92, 24, 7, '#33504a'); text(c, 'BAKERY', 62, 275, 15, '#ffe9a8');
+  fillRR(c, 452, 262, 92, 24, 7, '#7a2a4a'); text(c, 'FLOWERS', 498, 275, 15, '#ffe9a8');
+  // clock tower: ivy, arched niches, weathervane
+  for (let i = 0; i < 12; i++) disc(c, 244 + ((i * 13) % 26), 190 + i * 10, 8, i % 2 ? '#4e9e57' : '#57b96a');
+  line(c, 280, 44, 280, 24, '#3c4457', 4); tri(c, 280, 24, 302, 29, 280, 34, '#e14b5a');
+  disc(c, 280, 24, 4.5, '#ffd94d');
+  // hanging flower basket on the tower (colour change)
+  line(c, 206, 150, 206, 168, '#5b4a3a', 4);
+  line(c, 232, 158, 206, 168, '#5b4a3a', 4);
+  poly(c, [[182, 186], [230, 186], [220, 214], [192, 214]], '#8a5a36');
+  const basketCol = v === 0 ? '#ff5d8f' : '#ffd94d';
+  for (const [dx, dy] of [[-16, -8], [0, -14], [16, -8], [-8, 0], [9, 0]]) {
+    disc(c, 206 + dx, 186 + dy, 11, '#3f9e57');
+    disc(c, 206 + dx, 182 + dy, 7, basketCol);
+  }
+  // stall goods: jars, bread, cheese, price tags
+  for (const [jx, col] of [[36, '#e14b5a'], [60, '#ffb703'], [164, '#12a594']]) {
+    fillRR(c, jx, 292, 18, 28, 5, 'rgba(210,240,250,0.85)');
+    disc(c, jx + 9, 308, 6.5, col); disc(c, jx + 9, 298, 5.5, col);
+    fillRR(c, jx - 2, 286, 22, 8, 3, '#b5651d');
+  }
+  for (const [jx, col] of [[378, '#7ac74f'], [524, '#ff8fab']]) {
+    fillRR(c, jx, 292, 18, 28, 5, 'rgba(210,240,250,0.85)');
+    disc(c, jx + 9, 308, 6.5, col); fillRR(c, jx - 2, 286, 22, 8, 3, '#b5651d');
+  }
+  disc(c, 196, 330, 17, '#ffd94d'); disc(c, 196, 330, 17, 'rgba(0,0,0,0)'); // cheese wheel
+  poly(c, [[196, 330], [212, 318], [212, 342]], '#fff3c4');
+  for (const [tx, ty] of [[74, 366], [140, 370], [408, 368], [498, 366]]) {
+    fillRR(c, tx - 14, ty - 9, 28, 18, 4, '#ffffff');
+    text(c, '2', tx, ty + 1, 13, '#c0392b');
+  }
+  // sacks, barrels, planters, little tree
+  barrel(c, 24, 452, 0.95, '#9a6a42'); barrel(c, 536, 452, 0.95, '#7a9e57');
+  ellipse(c, 66, 438, 24, 19, '#d9c39a'); ellipse(c, 494, 438, 24, 19, '#d9c39a');
+  line(c, 52, 424, 80, 424, '#b39a6e', 5); line(c, 480, 424, 508, 424, '#b39a6e', 5);
+  for (let i = 0; i < 5; i++) flower(c, 24 + i * 26, 352, 0.75, ['#ff5d8f', '#ffd94d', '#b388eb'][i % 3]);
+  // market cat on a crate, centre (vanishes)
+  crate(c, 248, 352, 64, 46);
+  if (v === 0) { shadow(c, 280, 358, 32); cat(c, 274, 352, 1.1, '#f59e42', '#12b5a5'); }
+  else { ellipse(c, 280, 352, 26, 8, '#c08d58'); disc(c, 262, 344, 7, '#ff8fab'); disc(c, 298, 346, 7, '#ffd94d'); }
+  // shoppers' baskets + a pram-side teddy on the cobbles
+  poly(c, [[206, 404], [234, 404], [228, 430], [212, 430]], '#b07a45');
+  disc(c, 216, 402, 8, '#e14b5a'); disc(c, 228, 400, 8, '#ffb703');
+  disc(c, 448, 436, 13, '#c98d5a'); disc(c, 438, 424, 7, '#c98d5a'); disc(c, 458, 424, 7, '#c98d5a');
+  ellipse(c, 448, 452, 15, 10, '#c98d5a'); disc(c, 443, 434, 2.2, '#33304a'); disc(c, 453, 434, 2.2, '#33304a');
+  // pigeons pecking
+  for (const [px, py] of [[176, 448], [368, 452]]) {
+    ellipse(c, px, py - 10, 15, 10, '#9aa5b5'); disc(c, px + 14, py - 19, 7.5, '#6b7a90');
+    tri(c, px + 20, py - 19, px + 28, py - 16, px + 20, py - 14, '#ffb703');
+    line(c, px - 3, py - 1, px - 3, py + 5, '#e14b5a', 3);
+  }
+  void t;
+}
+

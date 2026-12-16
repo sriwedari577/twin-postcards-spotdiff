@@ -16,7 +16,7 @@ const GOLD = '#ffd94d';
 const TEAL = '#12b5a5';
 
 export function chipRect(i) {
-  return { x: 28 + i * 180, y: 630, w: 168, h: 56 };
+  return { x: 16 + i * 126, y: 630, w: 118, h: 56 };
 }
 export function buttonsFor(game) {
   const side = [
@@ -55,7 +55,7 @@ export function drawBoard(c, game, now, cursor) {
   drawMiddleRail(c, game, now);
   drawMessage(c, game);
   drawChips(c, game);
-  text(c, 'Click either picture to ring a change · Arrows + Enter mark by keyboard · H hint · F flicker-compare · 1–7 choose a place',
+  text(c, 'Click either picture to ring a change · Arrows + Enter mark by keyboard · H hint · F flicker-compare · 1–9, 0 choose a place',
     VIEW_W / 2, 704, 17.5, 'rgba(255,246,232,0.75)', 'center', 600);
   stepConfetti(c);
   if (cursor && game.phase === 'play') drawCursor(c, cursor, now);
@@ -64,14 +64,14 @@ export function drawBoard(c, game, now, cursor) {
 
 function drawHeader(c, game, now) {
   text(c, 'TWIN POSTCARDS', 36, 40, 46, CREAM, 'left', 900);
-  text(c, 'Spot 8 differences in 7 hand-painted places', 38, 80, 20, GOLD, 'left', 700);
+  text(c, 'Spot 10 differences in 10 hand-painted places', 38, 80, 20, GOLD, 'left', 700);
   // the big counter pill — the first thing a glance should land on
   const left = leftCount(game);
   fillRR(c, 512, 14, 256, 66, 33, left === 0 ? TEAL : CORAL);
   ring(c, 640, 47, 0, CORAL, 0);
   text(c, left === 0 ? 'ALL FOUND!' : `${left} LEFT`, 640, 42, left === 0 ? 35 : 44, '#ffffff', 'center', 900);
   for (let i = 0; i < DIFFS_PER_SCENE; i++) {
-    const dx = 640 + (i - 3.5) * 24;
+    const dx = 640 + (i - 4.5) * 22;
     disc(c, dx, 68, 7, i < game.found.size ? '#ffffff' : 'rgba(255,255,255,0.35)');
     if (i < game.found.size) text(c, '✓', dx, 68.5, 10, CORAL, 'center', 900);
   }
@@ -167,7 +167,7 @@ function drawMiddleRail(c, game, now) {
     text(c, b.label, b.x + b.w / 2, b.y + 40, 13.5, disabled ? 'rgba(255,246,232,0.4)' : active ? '#5b3a10' : CREAM, 'center', 900);
     text(c, b.sub, b.x + b.w / 2, b.y + 54, 11, active ? 'rgba(91,58,16,0.8)' : 'rgba(255,246,232,0.65)', 'center', 600);
   }
-  text(c, `${game.found.size}/8`, 640, 530, 24, CREAM, 'center', 900);
+  text(c, `${game.found.size}/10`, 640, 530, 24, CREAM, 'center', 900);
   text(c, 'ringed', 640, 554, 14, 'rgba(255,246,232,0.65)', 'center', 600);
 }
 
@@ -181,12 +181,12 @@ function drawChips(c, game) {
     const r = chipRect(i);
     const current = i === game.sceneIndex;
     fillRR(c, r.x, r.y, r.w, r.h, 14, current ? GOLD : 'rgba(255,255,255,0.12)');
-    text(c, `${i + 1}. ${scene.name}`, r.x + r.w / 2, r.y + 20, 16.5, current ? '#5b3a10' : CREAM, 'center', 800);
+    text(c, `${(i + 1) % 10}. ${scene.short}`, r.x + r.w / 2, r.y + 20, 15, current ? '#5b3a10' : CREAM, 'center', 800);
     if (game.completed[i]) {
       for (let s = 0; s < 3; s++)
         star(c, r.x + r.w / 2 + (s - 1) * 26, r.y + 42, 10, s < game.stars[i] ? '#ff9a1f' : 'rgba(120,120,140,0.5)');
     } else {
-      text(c, `${scene.time}s · 8 changes`, r.x + r.w / 2, r.y + 42, 13.5,
+      text(c, `${scene.time}s · 10 changes`, r.x + r.w / 2, r.y + 42, 12.5,
         current ? 'rgba(91,58,16,0.85)' : 'rgba(255,246,232,0.65)', 'center', 600);
     }
   });
@@ -213,7 +213,7 @@ function drawEndCard(c, game, now) {
   fillRR(c, 410, 188, 460, 302, 26, CREAM);
   c.restore();
   const title = game.phase === 'champion' ? '★ POSTCARD CHAMPION! ★'
-    : won ? '★ ALL 8 FOUND! ★' : 'SO CLOSE…';
+    : won ? '★ ALL 10 FOUND! ★' : 'SO CLOSE…';
   text(c, title, 640, 236, game.phase === 'champion' ? 32 : 38, '#2a2560', 'center', 900);
   if (won) {
     for (let s = 0; s < 3; s++) {
@@ -222,11 +222,11 @@ function drawEndCard(c, game, now) {
     }
   }
   const lines = game.phase === 'champion'
-    ? ['Every postcard solved — 56 changes ringed!', `Final score ${game.score.toLocaleString('en-US')}`]
+    ? ['Every postcard solved — 100 changes ringed!', `Final score ${game.score.toLocaleString('en-US')}`]
     : won
       ? [`${sceneOf(game).name} solved with ${Math.ceil(game.timeLeft)}s to spare`,
          `${game.mistakes} mistake${game.mistakes === 1 ? '' : 's'} · score ${game.score.toLocaleString('en-US')}`]
-      : [`${game.found.size} of 8 ringed in ${sceneOf(game).place}.`,
+      : [`${game.found.size} of 10 ringed in ${sceneOf(game).place}.`,
          'The dashed rings show what hid from you.'];
   lines.forEach((ln, i) => text(c, ln, 640, (won ? 342 : 318) + i * 32, 21, '#4a4468', 'center', 700));
   for (const b of buttonsFor(game)) {

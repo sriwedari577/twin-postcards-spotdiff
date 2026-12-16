@@ -1,17 +1,19 @@
 // scene-cabin.js — "Cabin in the Snow": dusk, a snowman and a visiting fox.
-import { pine, disc, ellipse, tri, poly, line, fillRR, shadow, star } from './paint-kit.js';
+import { pine, disc, ellipse, tri, poly, line, fillRR, shadow, star , person, cat, text } from './paint-kit.js';
 
 export const cabin = {
-  id: 'cabin', name: 'Cabin in the Snow', place: 'the snowy cabin', time: 140,
+  id: 'cabin', name: 'Cabin in the Snow', short: 'Snow Cabin', place: 'the snowy cabin', time: 155,
   diffs: [
     { x: 86, y: 76, r: 42, label: 'the full moon became a crescent' },
     { x: 306, y: 68, r: 34, label: 'a bright new star appeared' },
-    { x: 368, y: 138, r: 40, hx: 64, hy: 62, hdx: 22, hdy: -24, label: 'the chimney smoke stopped' },
-    { x: 252, y: 292, r: 38, label: 'the cabin window went dark' },
-    { x: 492, y: 282, r: 40, label: 'a young pine sprouted' },
+    { x: 368, y: 138, r: 40, hx: 68, hy: 66, hdx: 10, hdy: -24, label: 'the chimney smoke stopped' },
+    { x: 252, y: 292, r: 38, hx: 48, hy: 48, label: 'the cabin window went dark' },
+    { x: 492, y: 282, r: 40, hx: 36, hy: 52, hdy: -6, label: 'a young pine sprouted' },
     { x: 132, y: 396, r: 40, hx: 80, hy: 56, hdx: 10, label: 'the fox trotted away' },
-    { x: 336, y: 410, r: 40, label: 'the sled changed colour' },
+    { x: 336, y: 410, r: 40, hx: 56, hy: 32, hdy: -4, label: 'the sled changed colour' },
     { x: 448, y: 356, r: 44, label: 'the snowman swapped his scarf' },
+    { x: 160, y: 222, r: 34, hx: 46, hy: 52, label: 'an owl landed on the branch' },
+    { x: 228, y: 418, r: 32, hx: 40, hy: 62, hdy: -18, label: 'the path lantern went out' },
   ],
   draw(c, v, t) {
     const g = c.createLinearGradient(0, 0, 0, 330);
@@ -91,6 +93,7 @@ export const cabin = {
     snowman(c, 448, 432, v === 0 ? '#e14b5a' : '#2f9e57');
     // footprints
     for (let i = 0; i < 5; i++) ellipse(c, 238 + i * 26, 420 + (i % 2) * 12, 8, 4.5, 'rgba(170,195,225,0.9)');
+    enrich(c, v, t);
   },
 };
 
@@ -143,3 +146,86 @@ function snowman(c, x, y, scarf) {
   fillRR(c, x - 19, y - 134, 38, 9, 4, '#2e4a7a');
   disc(c, x, y - 150, 7, '#ffffff');
 }
+
+// enrich — revision detail: aurora, forest layers, fence, skis, mailbox,
+// snow drifts and a bundled-up visitor. Planted changes: the owl (v1 only)
+// and the path lantern going out.
+function enrich(c, v, t) {
+  // aurora ribbons
+  for (const [off, col] of [[0, 'rgba(80,255,190,0.20)'], [26, 'rgba(120,200,255,0.16)'], [52, 'rgba(200,140,255,0.13)']]) {
+    c.beginPath();
+    c.moveTo(120, 30 + off);
+    c.quadraticCurveTo(300, 86 + off + Math.sin(t * 0.7) * 8, 540, 18 + off);
+    c.lineTo(540, 52 + off);
+    c.quadraticCurveTo(300, 118 + off, 120, 64 + off);
+    c.closePath(); c.fillStyle = col; c.fill();
+  }
+  // distant forest silhouette rows
+  pine(c, 150, 352, 1.0, '#2e5e54');
+  ellipse(c, 150, 306, 17, 7, 'rgba(255,255,255,0.85)');
+  // owl on a branch from the left pines (lands in v1)
+  line(c, 104, 248, 196, 232, '#5b4232', 9);
+  line(c, 150, 240, 176, 216, '#5b4232', 6);
+  ellipse(c, 150, 234, 34, 8, 'rgba(255,255,255,0.9)');
+  if (v === 1) owlC(c, 160, 238);
+  else { disc(c, 160, 224, 6, '#e14b5a'); disc(c, 176, 220, 5, '#ffd94d'); }
+  // cabin dressing: icicles, curtains + cat silhouette, skis, wreath lights
+  for (let i = 0; i < 9; i++) {
+    const ix = 196 + i * 21;
+    tri(c, ix, 268, ix + 9, 268, ix + 4, 292 + (i % 3) * 8, 'rgba(210,240,255,0.9)');
+  }
+  poly(c, [[228, 268], [244, 268], [238, 316], [228, 316]], 'rgba(225,75,90,0.85)');
+  poly(c, [[276, 268], [260, 268], [266, 316], [276, 316]], 'rgba(225,75,90,0.85)');
+  if (v === 0) cat(c, 246, 316, 0.62, '#5b4232');
+  for (const [sx, col] of [[372, '#e14b5a'], [384, '#12a594']]) {
+    line(c, sx, 384, sx - 14, 296, col, 7);
+    c.beginPath(); c.arc(sx - 16, 292, 9, Math.PI * 0.9, Math.PI * 1.9);
+    c.strokeStyle = col; c.lineWidth = 6; c.stroke();
+  }
+  line(c, 398, 384, 382, 306, '#8a6a4a', 4); line(c, 410, 384, 396, 310, '#8a6a4a', 4);
+  // mailbox + sign
+  line(c, 516, 452, 516, 398, '#6b4a35', 7);
+  fillRR(c, 492, 368, 52, 34, 14, '#e14b5a');
+  fillRR(c, 492, 368, 52, 12, 6, '#ffffff');
+  text(c, 'POST', 518, 392, 12, '#ffffff');
+  line(c, 544, 376, 544, 356, '#ffd94d', 5); disc(c, 544, 352, 6, '#ffd94d');
+  // snow drifts, snowballs, rabbit tracks
+  for (const [dx, dy, r] of [[70, 452, 62], [300, 458, 74], [500, 456, 58], [196, 392, 40]])
+    ellipse(c, dx, dy, r, 15, 'rgba(255,255,255,0.85)');
+  disc(c, 402, 440, 15, '#ffffff'); disc(c, 428, 446, 11, '#ffffff'); disc(c, 382, 448, 10, '#ffffff');
+  for (let i = 0; i < 6; i++) ellipse(c, 40 + i * 30, 428 + (i % 2) * 14, 7, 4, 'rgba(170,195,225,0.95)');
+  // path lantern (goes out)
+  line(c, 228, 452, 228, 396, '#3c4457', 7);
+  line(c, 210, 396, 246, 396, '#3c4457', 6);
+  if (v === 0) disc(c, 228, 418, 34, 'rgba(255,220,120,0.45)');
+  fillRR(c, 212, 398, 32, 40, 8, '#3c4457');
+  fillRR(c, 217, 403, 22, 30, 6, v === 0 ? '#ffe9a8' : '#57637a');
+  if (v === 0) { ellipse(c, 228, 420, 6, 10, '#ffb703'); }
+  tri(c, 208, 400, 248, 400, 228, 382, '#3c4457');
+  ellipse(c, 228, 384, 17, 6, 'rgba(255,255,255,0.9)');
+  // falling snow sparkle (frozen in stills by the shot clock)
+  for (let i = 0; i < 30; i++) {
+    const sx = (i * 97 + Math.sin(t + i) * 6 + 560) % 560;
+    const sy = (i * 61 + t * 14) % 460;
+    disc(c, sx, sy, 2.6, 'rgba(255,255,255,0.85)');
+  }
+}
+function owlC(c, x, y) {
+  ellipse(c, x, y - 26, 24, 30, '#8a6a4a');
+  ellipse(c, x, y - 16, 15, 19, '#e8dcc4');
+  disc(c, x - 10, y - 44, 11, '#ffffff'); disc(c, x + 10, y - 44, 11, '#ffffff');
+  disc(c, x - 10, y - 44, 5, '#22304a'); disc(c, x + 10, y - 44, 5, '#22304a');
+  disc(c, x - 8, y - 46, 1.8, '#ffffff'); disc(c, x + 12, y - 46, 1.8, '#ffffff');
+  tri(c, x - 5, y - 34, x + 5, y - 34, x, y - 26, '#ffb703');
+  tri(c, x - 20, y - 50, x - 12, y - 66, x - 4, y - 52, '#8a6a4a');
+  tri(c, x + 20, y - 50, x + 12, y - 66, x + 4, y - 52, '#8a6a4a');
+  ellipse(c, x - 24, y - 24, 9, 19, '#6b4f33'); ellipse(c, x + 24, y - 24, 9, 19, '#6b4f33');
+  for (const dy of [-24, -14, -4]) {
+    disc(c, x - 7, y + dy, 2.6, '#c9a86a'); disc(c, x + 7, y + dy, 2.6, '#c9a86a');
+  }
+  line(c, x - 10, y + 2, x - 10, y + 8, '#ffb703', 4.5);
+  line(c, x + 10, y + 2, x + 10, y + 8, '#ffb703', 4.5);
+  fillRR(c, x - 14, y - 60, 28, 9, 4, '#e14b5a'); // tiny scarf
+  fillRR(c, x + 6, y - 52, 10, 20, 4, '#e14b5a');
+}
+

@@ -1,17 +1,19 @@
 // scene-aquarium.js — "The Big Tank": turtle, octopus and sunken treasure.
-import { fish, star, disc, ellipse, tri, line, fillRR, shadow } from './paint-kit.js';
+import { fish, star, disc, ellipse, tri, line, fillRR, shadow , ring } from './paint-kit.js';
 
 export const aquarium = {
-  id: 'aquarium', name: 'The Big Tank', place: 'the aquarium', time: 145,
+  id: 'aquarium', name: 'The Big Tank', short: 'Big Tank', place: 'the aquarium', time: 170,
   diffs: [
-    { x: 150, y: 138, r: 38, label: 'the lead fish turned pink' },
+    { x: 150, y: 138, r: 38, hx: 52, hy: 40, hdx: 8, label: 'the lead fish turned pink' },
     { x: 292, y: 196, r: 54, hx: 102, hy: 80, label: 'the turtle shell turned purple-spotted' },
-    { x: 484, y: 104, r: 40, label: 'the little submarine light went out' },
-    { x: 424, y: 196, r: 36, label: 'a column of bubbles appeared' },
-    { x: 58, y: 262, r: 42, hx: 60, hy: 96, hdx: -6, label: 'the coral changed colour' },
-    { x: 132, y: 368, r: 44, label: 'the octopus swam away' },
-    { x: 332, y: 422, r: 34, label: 'the starfish vanished' },
+    { x: 484, y: 104, r: 40, hx: 58, hy: 40, hdx: -8, label: 'the little submarine light went out' },
+    { x: 424, y: 196, r: 36, hx: 40, hy: 72, hdy: -6, label: 'a column of bubbles appeared' },
+    { x: 58, y: 262, r: 42, hx: 74, hy: 100, hdx: 6, label: 'the coral changed colour' },
+    { x: 132, y: 368, r: 44, hx: 62, hy: 52, hdy: -6, label: 'the octopus swam away' },
+    { x: 332, y: 422, r: 34, hx: 42, hy: 44, hdy: -8, label: 'the starfish vanished' },
     { x: 462, y: 384, r: 44, hx: 58, hy: 74, hdy: -18, label: 'the treasure chest slammed shut' },
+    { x: 228, y: 300, r: 34, hx: 44, hy: 58, label: 'the seahorse turned pink' },
+    { x: 238, y: 424, r: 32, hx: 62, hy: 46, hdy: -6, label: 'a red crab scuttled in' },
   ],
   draw(c, v, t) {
     const g = c.createLinearGradient(0, 0, 0, 460);
@@ -70,6 +72,7 @@ export const aquarium = {
     chest(c, 462, 404, v === 0);
     // jellyfish drifting, same in both
     jelly(c, 330, 84 + Math.sin(t * 1.1) * 5);
+    enrich(c, v, t);
   },
 };
 
@@ -175,3 +178,91 @@ function jelly(c, x, y) {
   }
   disc(c, x - 7, y - 10, 2.6, '#7a2a52'); disc(c, x + 7, y - 10, 2.6, '#7a2a52');
 }
+
+// enrich — revision detail: background fish silhouettes, rock arch, anemones,
+// extra coral and seaweed, sand ripples and coin trails. Planted changes:
+// the seahorse colour and the crab (v1 only).
+function enrich(c, v, t) {
+  // distant fish silhouettes + plankton sparkle
+  for (const [fx, fy, s, dir] of [[70, 60, 0.55, 1], [180, 44, 0.45, 1], [392, 52, 0.5, -1], [500, 190, 0.55, -1], [60, 330, 0.5, 1]])
+    fish(c, fx + Math.sin(t + fx) * 4, fy, s, 'rgba(20,70,110,0.55)', dir);
+  for (let i = 0; i < 36; i++) disc(c, 14 + ((i * 83) % 532), 18 + ((i * 59) % 400), 2.2, 'rgba(220,245,255,0.5)');
+  // rock arch outline, back centre (kept clear of chest and starfish)
+  c.beginPath(); c.arc(360, 438, 72, Math.PI, 0);
+  c.strokeStyle = 'rgba(16,64,96,0.55)'; c.lineWidth = 24; c.stroke();
+  c.beginPath(); c.arc(360, 438, 72, Math.PI, 0);
+  c.strokeStyle = 'rgba(255,255,255,0.14)'; c.lineWidth = 5; c.stroke();
+  // extra coral + anemones + seaweed clusters
+  coral(c, 516, 436, '#ff8fab', 0.75);
+  coral(c, 168, 440, '#12b5a5', 0.6);
+  for (const [ax, ay, col] of [[96, 428, '#ff5d8f'], [300, 442, '#b388eb'], [404, 448, '#ffb703']]) {
+    ellipse(c, ax, ay, 20, 11, col);
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI + (i / 6) * Math.PI;
+      line(c, ax, ay - 4, ax + Math.cos(a) * 20, ay - 4 + Math.sin(a) * 18, col, 4.5);
+      disc(c, ax + Math.cos(a) * 20, ay - 4 + Math.sin(a) * 18, 3.6, '#ffffff');
+    }
+  }
+  for (const wx of [120, 386, 470]) seaweed(c, wx, 446, t + wx);
+  // more foreground fish, both ways
+  fish(c, 96, 226, 0.7, '#7ac7f0', 1);
+  fish(c, 486, 330, 0.75, '#ffd94d', -1);
+  fish(c, 330, 282, 0.6, '#ff8fab', -1);
+  jelly(c, 66, 120 + Math.cos(t * 1.3) * 5);
+  // sand ripples, pebbles, coin trail from the chest
+  c.strokeStyle = 'rgba(190,160,105,0.65)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    c.beginPath(); c.arc(36 + i * 62, 446 - (i % 3) * 8, 22, Math.PI * 1.08, Math.PI * 1.62); c.stroke();
+  }
+  for (let i = 0; i < 8; i++) disc(c, 404 - i * 17, 444 - (i % 2) * 7, 6.5, '#ffd94d');
+  for (const [px, py] of [[150, 448], [286, 452], [500, 420]]) ellipse(c, px, py, 13, 7, '#b9c6d6');
+  shell(c, 356, 446); shell(c, 64, 448);
+  star(c, 168, 420, 15, '#12b5a5');
+  // seahorse among the seaweed (colour change)
+  seahorse(c, 228, 300 + Math.sin(t * 1.6) * 4, v === 0 ? '#ffb703' : '#ff5d8f');
+  // red crab on the sand (scuttles in)
+  if (v === 1) crab(c, 238, 432);
+  else { ellipse(c, 238, 442, 30, 8, 'rgba(190,160,105,0.6)'); shell(c, 238, 440); }
+  // diver's helmet prop, far corner
+  disc(c, 42, 396, 24, '#c9a86a');
+  disc(c, 42, 396, 15, '#8a6a1d');
+  disc(c, 42, 396, 11, '#bfe6f7');
+  fillRR(c, 20, 416, 44, 10, 5, '#a8843e');
+}
+function seahorse(c, x, y, color) {
+  c.strokeStyle = color; c.lineCap = 'round';
+  c.lineWidth = 17;
+  c.beginPath(); c.moveTo(x + 6, y - 34);
+  c.quadraticCurveTo(x + 26, y - 6, x + 8, y + 22);
+  c.quadraticCurveTo(x - 8, y + 44, x - 24, y + 34);
+  c.stroke();
+  c.lineWidth = 9;
+  c.beginPath(); c.arc(x - 26, y + 26, 11, 0.4, Math.PI * 1.9); c.stroke(); // curled tail
+  disc(c, x + 4, y - 40, 15, color); // head
+  fillRR(c, x + 12, y - 46, 26, 11, 5, color); // snout
+  disc(c, x + 2, y - 44, 3.2, '#22304a');
+  for (let i = 0; i < 4; i++) tri(c, x - 8, y - 30 + i * 17, x - 24, y - 22 + i * 17, x - 6, y - 14 + i * 17, color);
+  ellipse(c, x - 16, y - 2, 15, 8, 'rgba(255,255,255,0.55)'); // fin
+  for (const dy of [-22, -4, 14]) line(c, x - 2, y + dy, x + 18, y + dy + 4, 'rgba(120,70,10,0.45)', 4);
+  disc(c, x - 4, y - 56, 6, color); disc(c, x + 8, y - 58, 5, color); // coronet
+}
+function crab(c, x, y) {
+  shadow(c, x, y + 16, 46);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+    line(c, x + s * 30, y + 2 + i * 5, x + s * (52 + i * 5), y + 14 + i * 3, '#d13a3a', 7);
+  }
+  ellipse(c, x, y, 38, 24, '#e14b5a');
+  ellipse(c, x, y - 7, 28, 15, '#ff6b6b');
+  for (const s of [-1, 1]) { // big claws
+    line(c, x + s * 32, y - 10, x + s * 50, y - 30, '#d13a3a', 10);
+    disc(c, x + s * 54, y - 36, 16, '#e14b5a');
+    tri(c, x + s * 54, y - 36, x + s * 74, y - 50, x + s * 66, y - 28, '#e14b5a');
+  }
+  line(c, x - 10, y - 20, x - 13, y - 38, '#d13a3a', 5);
+  line(c, x + 10, y - 20, x + 13, y - 38, '#d13a3a', 5);
+  disc(c, x - 13, y - 41, 7, '#ffffff'); disc(c, x + 13, y - 41, 7, '#ffffff');
+  disc(c, x - 13, y - 41, 3.2, '#22304a'); disc(c, x + 13, y - 41, 3.2, '#22304a');
+  c.beginPath(); c.arc(x, y + 2, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+  c.strokeStyle = '#8a1f2a'; c.lineWidth = 3.5; c.stroke();
+}
+

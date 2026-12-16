@@ -1,17 +1,19 @@
 // scene-garden.js — "Garden Party": fountain, picnic blanket and a gnome.
-import { skyGrad, sun, cloud, bird, tree, flower, disc, ellipse, tri, line, fillRR, shadow } from './paint-kit.js';
+import { skyGrad, sun, cloud, bird, tree, flower, disc, ellipse, tri, line, fillRR, shadow , cat, person, bunting, text, poly, star } from './paint-kit.js';
 
 export const garden = {
-  id: 'garden', name: 'Garden Party', place: 'the garden', time: 155,
+  id: 'garden', name: 'Garden Party', short: 'Garden', place: 'the garden', time: 185,
   diffs: [
     { x: 104, y: 142, r: 50, hx: 74, hy: 80, label: 'the apples turned into plums' },
     { x: 392, y: 104, r: 34, label: 'a butterfly fluttered away' },
     { x: 432, y: 196, r: 36, label: 'a birdhouse appeared on the fence' },
     { x: 492, y: 252, r: 42, hx: 48, hy: 92, hdy: -10, label: 'the tall sunflower shrank' },
     { x: 280, y: 330, r: 42, label: 'a duck moved into the fountain' },
-    { x: 148, y: 388, r: 40, label: 'the picnic cake became a watermelon' },
-    { x: 348, y: 414, r: 36, label: 'the watering can vanished' },
+    { x: 148, y: 388, r: 40, hx: 48, hy: 42, hdy: 6, label: 'the picnic cake became a watermelon' },
+    { x: 348, y: 414, r: 36, hx: 48, hy: 40, label: 'the watering can vanished' },
     { x: 458, y: 360, r: 46, hx: 50, hy: 74, hdy: -24, label: 'the gnome swapped his hat' },
+    { x: 262, y: 112, r: 34, label: 'the party balloon turned teal' },
+    { x: 252, y: 430, r: 28, hx: 52, hy: 40, label: 'the hedgehog shuffled away' },
   ],
   draw(c, v, t) {
     skyGrad(c, '#8fd8f7', '#e6f9ff', 300);
@@ -88,6 +90,7 @@ export const garden = {
     line(c, bx - 3, by - 7, bx - 3, by + 7, '#33304a', 4);
     line(c, bx + 4, by - 7, bx + 4, by + 7, '#33304a', 4);
     ellipse(c, bx - 2, by - 12, 8, 5, 'rgba(255,255,255,0.8)');
+    enrich(c, v, t);
   },
 };
 
@@ -156,3 +159,99 @@ function gnome(c, x, y, hat) {
   line(c, x - 10, y, x - 12, y + 2, '#33304a', 8);
   line(c, x + 10, y, x + 12, y + 2, '#33304a', 8);
 }
+
+// enrich — revision detail: distant hills and trees, lantern string, party
+// guests, picnic extras, flower borders and lawn texture. Planted changes:
+// the party balloon colour and the hedgehog (v0 only).
+function enrich(c, v, t) {
+  // distant hills + tree line behind the hedge
+  poly(c, [[150, 272], [270, 196], [400, 272]], 'rgba(120,190,150,0.8)');
+  poly(c, [[330, 272], [460, 208], [560, 272]], 'rgba(100,175,140,0.8)');
+  for (const [tx, ty, s] of [[206, 262, 0.65], [318, 256, 0.75], [540, 262, 0.7]])
+    tree(c, tx, ty, s, '#4e9e57');
+  cloud(c, 96, 52, 0.6, 'rgba(255,255,255,0.9)');
+  bird(c, 356, 132, 0.75); bird(c, 150, 196, 0.7);
+  // party balloon tied to the fountain rail (colour change)
+  const bob = Math.sin(t * 2.1) * 3;
+  line(c, 262, 288, 262, 146 + bob, 'rgba(60,60,90,0.65)', 2.2);
+  ellipse(c, 262, 112 + bob, 25, 32, v === 0 ? '#ff5d8f' : '#12b5a5');
+  tri(c, 256, 142 + bob, 268, 142 + bob, 262, 150 + bob, v === 0 ? '#d13a6e' : '#0a8a7d');
+  ellipse(c, 252, 98 + bob, 7, 12, 'rgba(255,255,255,0.55)');
+  star(c, 262, 112 + bob, 11, '#ffffff');
+  // lantern + bunting strings across the garden
+  bunting(c, 116, 182, 238, 156, ['#ff5d8f', '#ffd94d', '#12b5a5', '#7ac7f0'], 18);
+  for (let i = 0; i < 6; i++) {
+    const lx = 368 + i * 34, ly = 120 + Math.sin(i * 1.2) * 8;
+    disc(c, lx, ly, 13, 'rgba(255,224,140,0.45)');
+    ellipse(c, lx, ly, 9, 12, ['#ff8fab', '#ffd94d', '#7ac7f0'][i % 3]);
+  }
+  // fence dressing: climbing roses + a hanging sign
+  for (let i = 0; i < 10; i++) {
+    disc(c, 366 + i * 20, 210 + (i % 3) * 22, 9, '#3f9e57');
+    if (i % 2 === 0) disc(c, 366 + i * 20, 206 + (i % 3) * 22, 5.5, '#ff5d8f');
+  }
+  fillRR(c, 372, 146, 92, 26, 13, '#ffffff');
+  text(c, 'PARTY!', 418, 160, 16, '#c0392b');
+  // guests: a child with a bubble wand + a cat on the hedge
+  person(c, 386, 398, 0.72, '#f2c49b', '#ffb703', '#e14b5a');
+  line(c, 408, 362, 428, 338, '#7ac7f0', 3.5);
+  for (const [bx, by, br] of [[440, 328, 9], [458, 314, 7], [424, 310, 6]]) {
+    c.beginPath(); c.arc(bx, by + Math.sin(t * 2 + bx) * 3, br, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(140,210,250,0.9)'; c.lineWidth = 2.5; c.stroke();
+  }
+  cat(c, 196, 282, 0.9, '#8d93a5', '#e14b5a');
+  // picnic extras: lemonade jug, sandwiches, book, guitar
+  fillRR(c, 226, 398, 24, 30, 7, 'rgba(255,240,170,0.9)');
+  disc(c, 238, 404, 8, '#ffd94d'); line(c, 250, 406, 260, 396, '#e14b5a', 4);
+  for (const [sx, sy] of [[84, 412], [212, 410]]) {
+    poly(c, [[sx - 14, sy], [sx + 14, sy], [sx, sy - 16]], '#ffe9c9');
+    line(c, sx - 14, sy, sx + 14, sy, '#57b96a', 5);
+  }
+  fillRR(c, 116, 432, 34, 9, 4, '#3a6ea5'); fillRR(c, 119, 426, 28, 7, 3, '#ffffff');
+  ellipse(c, 44, 392, 17, 21, '#c98d5a'); disc(c, 44, 392, 8, '#6b4a35');
+  line(c, 52, 378, 74, 352, '#8a5a36', 7);
+  // fountain extras: lily pads, coins, a frog
+  ellipse(c, 226, 362, 17, 8, '#3f9e57'); disc(c, 222, 358, 6, '#ff8fab');
+  ellipse(c, 336, 364, 15, 7, '#57b96a');
+  for (let i = 0; i < 6; i++) disc(c, 252 + i * 11, 372, 3.4, '#ffd94d');
+  disc(c, 316, 348, 10, '#57b96a'); disc(c, 310, 340, 5, '#57b96a'); disc(c, 322, 340, 5, '#57b96a');
+  disc(c, 310, 339, 2, '#22304a'); disc(c, 322, 339, 2, '#22304a');
+  // flower borders + grass tufts + mushrooms foreground
+  for (let i = 0; i < 8; i++) flower(c, 22 + i * 30, 458, 0.85, ['#ff5d8f', '#ffd94d', '#b388eb', '#7ac7f0'][i % 4]);
+  for (let i = 0; i < 14; i++) {
+    const gx = 16 + ((i * 79) % 528), gy = 352 + ((i * 53) % 96);
+    line(c, gx, gy, gx - 5, gy - 14, '#3f8e4f', 3.5);
+    line(c, gx + 6, gy, gx + 11, gy - 13, '#57b96a', 3.5);
+  }
+  for (const [mx, my] of [[392, 452], [412, 456]]) {
+    fillRR(c, mx - 5, my - 12, 10, 13, 4, '#fff3e0');
+    c.beginPath(); c.arc(mx, my - 12, 15, Math.PI, 0); c.closePath();
+    c.fillStyle = '#e14b5a'; c.fill();
+    disc(c, mx - 6, my - 19, 3, '#ffffff'); disc(c, mx + 6, my - 16, 2.6, '#ffffff');
+  }
+  // hedgehog in the foreground (shuffles away)
+  if (v === 0) {
+    shadow(c, 252, 448, 40);
+    ellipse(c, 248, 430, 38, 24, '#8a6a4a');
+    for (let i = 0; i < 14; i++) {
+      const a = Math.PI + (i / 13) * Math.PI;
+      line(c, 248 + Math.cos(a) * 30, 430 + Math.sin(a) * 18, 248 + Math.cos(a) * 42, 430 + Math.sin(a) * 28, '#6b4f33', 4.5);
+    }
+    disc(c, 284, 434, 15, '#e8c39a');
+    disc(c, 297, 438, 4, '#33304a'); disc(c, 282, 430, 2.8, '#22304a');
+    disc(c, 276, 442, 5, 'rgba(255,150,170,0.8)');
+    disc(c, 240, 408, 8, '#e14b5a'); // apple on its back
+    line(c, 240, 401, 244, 394, '#3f8e4f', 3);
+    line(c, 228, 450, 228, 458, '#6b4f33', 6); line(c, 262, 450, 262, 458, '#6b4f33', 6);
+  } else {
+    ellipse(c, 252, 446, 30, 8, 'rgba(70,140,60,0.55)');
+    disc(c, 238, 440, 8, '#e14b5a'); line(c, 238, 433, 242, 426, '#3f8e4f', 3);
+  }
+  // extra butterflies
+  for (const [bx, by, col] of [[316, 196, '#ffb703'], [96, 262, '#b388eb']]) {
+    const fy = by + Math.sin(t * 3 + bx) * 4;
+    ellipse(c, bx - 11, fy - 5, 12, 8, col); ellipse(c, bx + 11, fy - 5, 12, 8, col);
+    ellipse(c, bx, fy, 3.5, 11, '#33304a');
+  }
+}
+
