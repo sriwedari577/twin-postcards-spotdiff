@@ -1,0 +1,32 @@
+/* style.css — the page around the board: one centred canvas, nothing else.
+   The game itself is drawn entirely on the canvas and loads no network files. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #17143a;
+  font-family: "Trebuchet MS", Verdana, sans-serif;
+}
+#stage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+#board {
+  width: min(1280px, 100%);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#board:focus-visible {
+  outline: 4px solid #ffd94d;
+  outline-offset: 4px;
+}
