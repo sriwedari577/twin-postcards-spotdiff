@@ -12,7 +12,9 @@ Ring every change before the clock and your five hearts run out.
 Every place is densely furnished — foreground props, midground characters
 and background detail — so the changes hide in a living scene, not on an
 empty backdrop. Each change is big and high-contrast: things vanish,
-appear, swap colour, shrink, or change state.
+appear, swap colour, shrink, or change state. The paintings are shaded
+like gouache on paper: lit tops, deeper feet, soft shadows, brush bands
+and a paper grain over every postcard.
 
 ## The ten places
 
@@ -38,9 +40,15 @@ earns up to three stars.
   and the missed changes are revealed with dashed rings.
 - **H / HINT** pulses a ring around one hiding change (−10 seconds, 3 per place).
 - **F / FLICKER** blinks the right picture between versions so changes pop.
+- **Z / ZOOM** raises twin magnifier lenses — one over each postcard at the
+  same spot, enlarging the original and the changed detail side by side.
+  The lenses follow your pointer or keyboard cursor, and clicking through
+  the glass rings exactly what you see enlarged.
 - Keyboard: **arrow keys** move the magnifier ring, **Tab** swaps picture,
   **Enter** marks, **1–9, 0** jump to a place, **R** restarts, **M** mutes.
-- Streaks of finds earn bonus points; leftover time converts to score.
+- **Combo meter:** chain finds without a miss and the bonus climbs
+  (×2 +25, ×3 +50, ×4 +75, ×5+ +100 per find); a miss breaks the chain.
+  Leftover time also converts to score.
 - Sounds are synthesized live with WebAudio — no audio files, no network.
 
 ## Run it
@@ -57,7 +65,7 @@ Useful URLs: `?seed=42` (deterministic hints), `?scene=4` (start at a place),
 ## Verify it
 
 ```sh
-node selftest.mjs      # 80 checks: diff geometry, full campaign, rules
+node selftest.mjs      # 97 checks: diff geometry, campaign, combo, zoom
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in bundle + dossier
 ```
 

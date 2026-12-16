@@ -4,7 +4,10 @@ import { SCENES, DIFFS_PER_SCENE, TOTAL_DIFFS } from './game/src/scenes.js';
 import { PANEL_W, PANEL_H } from './game/src/paint-kit.js';
 import {
   createGame, startScene, markAt, useHint, tick, leftCount, MAX_MISTAKES,
+  comboBonus, toggleZoom, FIND_POINTS,
 } from './game/src/game-state.js';
+import { drawBoard, buttonsFor, lensCenter, lensToPanel, lensFurniture, ZOOM_SCALE, LENS_R, PANEL_X, PANEL_Y } from './game/src/render-board.js';
+import { poseForShot, SHOT_TIME } from './game/src/shots.js';
 
 let pass = 0, fail = 0;
 function check(name, ok, detail = '') {
@@ -86,7 +89,7 @@ for (const scene of SCENES) {
   // Smoke-draw every scene, both variants, on a recording stub canvas:
   // catches typos/missing imports that would blank a panel in the browser.
   const stubCtx = () => new Proxy({}, {
-    get: (t, p) => (p in t ? t[p] : p === 'createLinearGradient'
+    get: (t, p) => (p in t ? t[p] : (p === 'createLinearGradient' || p === 'createRadialGradient')
       ? () => ({ addColorStop() {} }) : () => {}),
     set: (t, p, v) => { t[p] = v; return true; },
   });
@@ -157,6 +160,83 @@ for (const scene of SCENES) {
     if (markAt(g, d.x, d.y, 0, 1) !== 'found' || !g.found.has(i)) centres = false;
   }));
   check('every diff centre finds that exact diff (no stealing)', centres);
+}
+
+{
+  // Combo meter rules: chained finds pay a growing bonus, a miss breaks
+  // the chain, and the best chain is remembered.
+  check('combo bonus ladder x1..x6 = 0/25/50/75/100/100',
+    [1, 2, 3, 4, 5, 6].map(comboBonus).join('/') === '0/25/50/75/100/100');
+  const g = createGame(11);
+  const diffs = SCENES[0].diffs;
+  let paid = 0;
+  for (let i = 0; i < 3; i++) { const before = g.score; markAt(g, diffs[i].x, diffs[i].y, 0, i); paid += g.score - before; }
+  check('three chained finds pay 100+125+150 and build combo x3',
+    paid === 375 && g.streak === 3 && g.lastBonus === 50 && g.bestCombo === 3, `paid=${paid} streak=${g.streak}`);
+  check('combo is named in the find message', /COMBO ×3 \+50/.test(g.message), g.message);
+  check('a miss breaks the combo chain',
+    markAt(g, 280, 440, 0, 9) === 'miss' && g.streak === 0 && g.lastBonus === 0 && g.bestCombo === 3);
+  const before = g.score;
+  markAt(g, diffs[3].x, diffs[3].y, 1, 10);
+  check('first find after a miss pays flat points again', g.score - before === FIND_POINTS && g.streak === 1);
+  startScene(g, 1);
+  check('starting a scene resets combo and zoom', g.streak === 0 && g.zoom === false);
+}
+{
+  // Zoom lenses: toggle state, button presence, and click mapping through
+  // the glass (centre maps to the focus, offsets divide by the scale,
+  // clicks outside the glass do not map).
+  const g = createGame(5);
+  check('zoom starts off, toggles on and off',
+    g.zoom === false && toggleZoom(g) === true && g.zoom === true && toggleZoom(g) === false);
+  check('ZOOM button sits on the middle rail',
+    buttonsFor(g).some((b) => b.id === 'zoom' && b.label === 'ZOOM'));
+  const focus = { x: 362, y: 410 };
+  const ctr = lensCenter(1, focus);
+  const centre = lensToPanel(1, focus, ctr);
+  check('lens centre click marks the focus point',
+    Math.abs(centre.x - focus.x) < 0.01 && Math.abs(centre.y - focus.y) < 0.01);
+  const off = lensToPanel(1, focus, { x: ctr.x + ZOOM_SCALE * 20, y: ctr.y - ZOOM_SCALE * 10 });
+  check('lens offset click divides by the zoom scale',
+    Math.abs(off.x - (focus.x + 20)) < 0.01 && Math.abs(off.y - (focus.y - 10)) < 0.01);
+  check('click outside the glass does not map through the lens',
+    lensToPanel(1, focus, { x: ctr.x + LENS_R + 30, y: ctr.y }) === null);
+  const edge = lensCenter(0, { x: 4, y: 4 });
+  check('lens stays inside its postcard at the corners',
+    edge.x - LENS_R >= PANEL_X[0] && edge.y - LENS_R >= PANEL_Y);
+  // Marking through the lens finds the enlarged diff, not the one beneath.
+  const g2 = createGame(5); toggleZoom(g2);
+  const cat = SCENES[0].diffs[7];
+  const mapped = lensToPanel(1, { x: cat.x, y: cat.y }, lensCenter(1, { x: cat.x, y: cat.y }));
+  check('clicking the enlarged cat through the lens rings it',
+    markAt(g2, mapped.x, mapped.y, 1, 1) === 'found' && g2.found.has(7));
+  // Lens furniture and blank glass at the corners belong to the lens:
+  // main.js swallows those clicks instead of marking the panel beneath.
+  const corner = lensToPanel(0, { x: 4, y: 4 }, { x: edge.x - 80, y: edge.y });
+  check('corner glass click maps off-panel (swallowed, no heart lost)',
+    corner !== null && corner.x < 0);
+  check('lens label and handle are furniture, panel centre is not',
+    lensFurniture(1, focus, { x: ctr.x, y: ctr.y - LENS_R }) === true
+    && lensFurniture(1, focus, { x: ctr.x + LENS_R * 0.62 + 18, y: ctr.y + LENS_R * 0.62 + 18 }) === true
+    && lensFurniture(1, focus, { x: PANEL_X[1] + 60, y: PANEL_Y + 60 }) === false);
+}
+{
+  // Board smoke-draw: every screenshot pose (cover has zoom lenses up and
+  // combo x3) renders the full board without throwing on a stub canvas.
+  const stubCtx = () => new Proxy({}, {
+    get: (t, p) => (p in t ? t[p] : (p === 'createLinearGradient' || p === 'createRadialGradient')
+      ? () => ({ addColorStop() {} }) : () => {}),
+    set: (t, p, v) => { t[p] = v; return true; },
+  });
+  let drew = true;
+  for (const name of ['start', 'play', 'garden', 'end']) {
+    try { drawBoard(stubCtx(), poseForShot(name, 1), SHOT_TIME, null); }
+    catch (err) { drew = false; console.log(`    board draw error ${name}: ${err.message}`); }
+  }
+  const cover = poseForShot('start', 1);
+  check('all 4 shot poses draw the full board without throwing', drew);
+  check('cover pose: zoom lenses up, combo x3, 7 left',
+    cover.zoom === true && cover.streak === 3 && leftCount(cover) === 7);
 }
 
 console.log(`SELFTEST ${pass}/${pass + fail} ${fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT'}`);
