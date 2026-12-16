@@ -1,36 +1,45 @@
-# Twin Postcards — Spot 8 Differences in 7 Hand-Painted Places
+# Twin Postcards — Spot 10 Differences in 10 Hand-Painted Places
 
 [![make.fun · best-spot-the-difference-game-20261216-0400](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/sriwedari577/twin-postcards-spotdiff/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/sriwedari577/twin-postcards-spotdiff/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
 
-Two postcards of the same place sit side by side — but 8 sneaky changes
+Two postcards of the same place sit side by side — but 10 sneaky changes
 hide in the right-hand one. A lighthouse swaps its stripes, a quay cat
-turns black, a treasure chest slams shut. Ring every change before the
-clock and your five hearts run out.
+turns black, a treasure chest slams shut, an owl lands on a branch.
+Ring every change before the clock and your five hearts run out.
 
-## The seven places
+Every place is densely furnished — foreground props, midground characters
+and background detail — so the changes hide in a living scene, not on an
+empty backdrop. Each change is big and high-contrast: things vanish,
+appear, swap colour, shrink, or change state.
 
-1. **Harbour Morning** (180s) — lighthouse, sailboats, a fishing cat
-2. **Market Square** (170s) — stalls, bunting, a clock tower, a dog
-3. **The Corner Bakery** (165s) — bread shelves, cakes, a window cat
-4. **Garden Party** (155s) — fountain, picnic blanket, a gnome
-5. **Elmwood Platform** (150s) — a train, a conductor, pigeons
-6. **The Big Tank** (145s) — a turtle, an octopus, sunken treasure
-7. **Cabin in the Snow** (140s) — dusk, a snowman, a visiting fox
+## The ten places
 
-56 differences in all. Later places give you less time, and every scene
+1. **Harbour Morning** (200s) — lighthouse, sailboats, a kite, a fishing cat
+2. **Market Square** (195s) — stalls, bunting, a clock tower, a market cat
+3. **The Corner Bakery** (190s) — bread shelves, cakes, a teapot, a window cat
+4. **Garden Party** (185s) — fountain, picnic blanket, a gnome, a hedgehog
+5. **Sunny Farmyard** (180s) — barn, windmill, a cow, a tractor, hens
+6. **Elmwood Platform** (175s) — a train, a conductor, a hot-air balloon
+7. **The Big Tank** (170s) — a turtle, an octopus, a seahorse, sunken treasure
+8. **Lantern Lane Fair** (165s) — ferris wheel, lanterns, popcorn, balloons
+9. **The Cosy Library** (160s) — bookcases, a fireplace, a globe, a reading cat
+10. **Cabin in the Snow** (155s) — aurora, a snowman, a fox, an owl
+
+100 differences in all. Later places give you less time, and every scene
 earns up to three stars.
 
 ## How to play
 
 - **Click either picture** to ring a change — found rings appear on both.
+  Clicking anywhere on a changed element counts, not just its centre.
 - Wrong clicks cost a heart; five mistakes (or an empty clock) end the hunt,
   and the missed changes are revealed with dashed rings.
 - **H / HINT** pulses a ring around one hiding change (−10 seconds, 3 per place).
 - **F / FLICKER** blinks the right picture between versions so changes pop.
 - Keyboard: **arrow keys** move the magnifier ring, **Tab** swaps picture,
-  **Enter** marks, **1–7** jump to a place, **R** restarts, **M** mutes.
+  **Enter** marks, **1–9, 0** jump to a place, **R** restarts, **M** mutes.
 - Streaks of finds earn bonus points; leftover time converts to score.
 - Sounds are synthesized live with WebAudio — no audio files, no network.
 
@@ -48,14 +57,14 @@ Useful URLs: `?seed=42` (deterministic hints), `?scene=4` (start at a place),
 ## Verify it
 
 ```sh
-node selftest.mjs      # 50 checks: diff geometry, full campaign, rules
+node selftest.mjs      # 80 checks: diff geometry, full campaign, rules
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in bundle + dossier
 ```
 
 ## Layout
 
 - `game/index.html` + `game/src/` — the game (one job per file:
-  `paint-kit.js` brushes, seven `scene-*.js` paintings, `game-state.js`
+  `paint-kit.js` brushes, ten `scene-*.js` paintings, `game-state.js`
   rules, `render-board.js` board, `audio.js` synth, `shots.js` poses,
   `main.js` input wiring)
 - `main.ts` — copies `game/` + `screenshots/` out and writes `dossier.json`
