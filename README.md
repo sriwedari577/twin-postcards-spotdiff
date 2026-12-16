@@ -1,8 +1,8 @@
 # Twin Postcards — Spot 8 Differences in 7 Hand-Painted Places
 
-![make.fun competition](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)
-![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/sriwedari577/twin-postcards-spotdiff/rank.svg)
-![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/sriwedari577/twin-postcards-spotdiff/reward.svg)
+[![make.fun · best-spot-the-difference-game-20261216-0400](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/sriwedari577/twin-postcards-spotdiff/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/sriwedari577/twin-postcards-spotdiff/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
 
 Two postcards of the same place sit side by side — but 8 sneaky changes
 hide in the right-hand one. A lighthouse swaps its stripes, a quay cat
